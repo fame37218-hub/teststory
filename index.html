@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ยูเทินวันนั้น | เมาไม่ขับ</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0f14;color:#fff;font-family:'Kanit',sans-serif;overflow:hidden}
+#story{height:100dvh;overflow-y:auto;scroll-snap-type:y mandatory;max-width:480px;margin:0 auto;scrollbar-width:none;background:#111}
+#story::-webkit-scrollbar{display:none}
+.scene{height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;position:relative;overflow:hidden;background:#1a2330}
+.stage{flex:1;position:relative;min-height:0;overflow:hidden}
+.stage>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.caption{padding:14px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(#121b26,#0b1118);border-top:3px solid var(--accent,#f4c430)}
+.tag{display:inline-block;font-size:12px;background:var(--accent,#f4c430);color:#111;padding:2px 10px;border-radius:99px;font-weight:600}
+.caption h2{font-size:20px;margin:6px 0 4px;font-weight:600}
+.caption p{font-size:14.5px;line-height:1.65;color:#d6dde6;font-weight:300}
+.caption b{color:#ffd54f;font-weight:600}
+svg text{font-family:'Kanit',sans-serif}
+
+#dots{position:fixed;right:max(8px,calc(50% - 232px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:10}
+#dots button{width:8px;height:8px;border-radius:5px;border:none;background:rgba(255,255,255,.35);cursor:pointer;transition:.3s}
+#dots button.on{background:#f4c430;height:22px}
+
+.cover-title{position:absolute;top:7%;left:0;right:0;text-align:center;padding:0 20px;text-shadow:0 3px 12px rgba(0,0,0,.5)}
+.cover-title small{display:inline-block;background:rgba(0,0,0,.45);padding:3px 12px;border-radius:99px;font-size:13px}
+.cover-title h1{font-size:46px;font-weight:800;line-height:1.1;margin-top:10px;color:#fff}
+.cover-title h1 span{color:#ffd54f}
+.cover-title p{margin-top:8px;font-size:16px}
+.hint{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:13px;opacity:.85;animation:bounce 1.6s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+
+.bub{opacity:0;transform-box:fill-box;transform-origin:50% 100%}
+.active .bub{animation:pop .4s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes pop{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:scale(1)}}
+
+.wobble{transform-box:fill-box;transform-origin:50% 100%;animation:wobble 2.2s ease-in-out infinite}
+@keyframes wobble{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.hic{animation:hic 2.4s ease-out infinite;opacity:0}
+@keyframes hic{0%{opacity:0;transform:translateY(0)}20%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
+
+.active .samlor-in{animation:samIn 1.1s linear both}
+@keyframes samIn{from{transform:translateX(-320px)}to{transform:translateX(0)}}
+.active .hit{animation:hit .5s 1.1s ease-out both}
+@keyframes hit{0%{transform:translateX(0)}30%{transform:translateX(14px)}100%{transform:translateX(8px)}}
+.boom{opacity:0;transform-box:fill-box;transform-origin:center}
+.active .boom{animation:boom .6s 1.1s ease-out forwards}
+@keyframes boom{0%{opacity:0;transform:scale(.2)}60%{opacity:1;transform:scale(1.2)}100%{opacity:1;transform:scale(1)}}
+.active .shake{animation:shake .5s 1.1s}
+@keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(4px,-2px)}}
+.speed{opacity:0}
+.active .speed{animation:spd 1.1s linear}
+@keyframes spd{0%,90%{opacity:1}100%{opacity:0}}
+
+.active .slide-r{animation:slideR 1.1s ease-out both}
+@keyframes slideR{from{transform:translateX(240px)}to{transform:none}}
+.siren{position:absolute;inset:0;pointer-events:none}
+.active .siren{animation:siren .7s steps(1) 7}
+@keyframes siren{0%{background:radial-gradient(circle at 100% 0,rgba(255,0,0,.45),transparent 65%)}50%{background:radial-gradient(circle at 0 0,rgba(0,90,255,.45),transparent 65%)}}
+.blink{animation:blink .5s steps(1) infinite}
+.blink2{animation:blink .5s .25s steps(1) infinite}
+@keyframes blink{50%{opacity:.15}}
+
+.res{opacity:0;transition:opacity .4s}
+.res.show{opacity:1}
+.alarm{animation:alarm .5s steps(1) infinite}
+@keyframes alarm{50%{stroke:#fff}}
+
+.stamp{opacity:0;transform-box:fill-box;transform-origin:center}
+.active .stamp{animation:stamp .5s 1.6s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes stamp{0%{opacity:0;transform:scale(2.5) rotate(-12deg)}100%{opacity:1;transform:scale(1) rotate(-12deg)}}
+#mBoom{opacity:0;transform-box:fill-box;transform-origin:center}
+#mBoom.show{animation:boom .5s forwards}
+
+.replay{position:absolute;right:12px;top:12px;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 14px;font-family:inherit;font-size:13px}
+
+.ending{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 22px;background:radial-gradient(circle at 50% 0,#1d3b5c,#0b1118 70%)}
+.ending h1{font-size:34px;font-weight:800;text-align:center;line-height:1.2}
+.ending h1 span{color:#ff5252}
+.ending .sub{text-align:center;color:#c9d3de;margin:6px 0 18px;font-weight:300}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.card h3{font-size:15px;color:#ffd54f;font-weight:600;margin-bottom:2px}
+.card p{font-size:13.5px;line-height:1.6;color:#dfe6ee;font-weight:300}
+.btn{margin-top:10px;align-self:center;background:#f4c430;color:#111;border:none;border-radius:99px;padding:10px 26px;font-family:inherit;font-size:16px;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- ============ คลังตัวละคร / ฉาก (SVG Symbols) ============ -->
+<svg width="0" height="0" style="position:absolute">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ff"/><stop offset="1" stop-color="#e8f6ff"/></linearGradient>
+  <linearGradient id="spot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a3d57"/><stop offset="1" stop-color="#101822"/></linearGradient>
+  <pattern id="pk" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#c0392b"/><rect width="4" height="4" fill="#f5f5f5"/><rect x="4" y="4" width="4" height="4" fill="#f5f5f5"/></pattern>
+  <marker id="arR" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#ff2a2a"/></marker>
+  <marker id="arB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#2a6bff"/></marker>
+</defs>
+
+<!-- ฉากถนนหน้า ธ.ก.ส. -->
+<symbol id="street" viewBox="0 0 360 520">
+  <rect width="360" height="310" fill="url(#sky)"/>
+  <circle cx="305" cy="58" r="24" fill="#fff3b0"/>
+  <g fill="#4f7d3a"><circle cx="20" cy="250" r="40"/><circle cx="72" cy="238" r="34"/><circle cx="128" cy="258" r="30"/></g>
+  <rect x="68" y="255" width="6" height="45" fill="#5b3b22"/>
+  <rect x="170" y="200" width="175" height="100" fill="#efe9da"/>
+  <path d="M160 204 L258 166 L355 204Z" fill="#9b4d32"/>
+  <rect x="186" y="214" width="84" height="24" rx="3" fill="#1d8a3f"/>
+  <text x="228" y="231" font-size="13" fill="#fff" text-anchor="middle" font-weight="600">ธ.ก.ส.</text>
+  <rect x="190" y="248" width="30" height="40" fill="#8fb8cc"/>
+  <rect x="232" y="248" width="32" height="52" fill="#6a8ea0"/>
+  <rect x="285" y="232" width="44" height="56" rx="3" fill="#cfd8dc"/>
+  <rect x="295" y="242" width="24" height="16" fill="#1d8a3f"/>
+  <text x="307" y="254" font-size="8" fill="#fff" text-anchor="middle">ATM</text>
+  <rect x="150" y="150" width="6" height="155" fill="#8a8a8a"/>
+  <path d="M0 168 Q180 178 360 160" stroke="#333" stroke-width="1" fill="none"/>
+  <rect y="296" width="360" height="18" fill="#b6a46a"/>
+  <rect y="312" width="360" height="208" fill="#5a5e63"/>
+  <line x1="0" y1="318" x2="360" y2="318" stroke="#eee" stroke-width="3"/>
+  <line x1="0" y1="446" x2="360" y2="446" stroke="#f4c430" stroke-width="4" stroke-dasharray="26 18"/>
+  <g transform="translate(16,270)"><rect width="36" height="22" rx="4" fill="#fff" stroke="#333"/><text x="18" y="16" font-size="11" text-anchor="middle" fill="#111">2094</text></g>
+</symbol>
+
+<!-- รถกระบะเก่า 4 ประตู (หันขวา) -->
+<symbol id="pickup" viewBox="0 0 260 110">
+  <path d="M8 42 H102 V84 H8Z" fill="#5d7f9e"/>
+  <rect x="6" y="36" width="96" height="7" fill="#46627c"/>
+  <path d="M100 84 V42 L118 12 H196 L222 42 L248 48 Q256 50 256 60 V84Z" fill="#6b8fb0"/>
+  <path d="M122 18 H156 V42 H108Z" fill="#c4e2f2"/>
+  <path d="M160 18 H194 L214 42 H160Z" fill="#c4e2f2"/>
+  <path d="M158 18 V84 M106 44 V84 M214 44 V82" stroke="#3e5770" stroke-width="2" fill="none"/>
+  <rect x="140" y="50" width="10" height="3" fill="#2d3e50"/><rect x="196" y="50" width="10" height="3" fill="#2d3e50"/>
+  <ellipse cx="80" cy="70" rx="9" ry="5" fill="#8a4b2a" opacity=".8"/>
+  <ellipse cx="232" cy="76" rx="7" ry="4" fill="#8a4b2a" opacity=".8"/>
+  <ellipse cx="130" cy="74" rx="5" ry="3" fill="#8a4b2a" opacity=".7"/>
+  <rect x="244" y="72" width="14" height="8" rx="2" fill="#9e9e9e"/>
+  <rect x="2" y="74" width="10" height="8" rx="2" fill="#9e9e9e"/>
+  <rect x="246" y="54" width="9" height="7" rx="2" fill="#ffe9a0"/>
+  <rect x="8" y="46" width="6" height="14" fill="#d32f2f"/>
+  <circle cx="55" cy="86" r="20" fill="#222"/><circle cx="55" cy="86" r="9" fill="#9e9e9e"/>
+  <circle cx="205" cy="86" r="20" fill="#222"/><circle cx="205" cy="86" r="9" fill="#9e9e9e"/>
+</symbol>
+
+<!-- รถสามล้อเครื่อง (หันขวา) -->
+<symbol id="samlor" viewBox="0 0 180 120">
+  <rect x="8" y="8" width="124" height="9" rx="3" fill="#2e7d32"/>
+  <rect x="14" y="16" width="4" height="48" fill="#555"/><rect x="122" y="16" width="4" height="30" fill="#555"/>
+  <path d="M6 60 H112 V94 H6Z" fill="#f2b705"/>
+  <rect x="20" y="46" width="54" height="15" rx="3" fill="#7b3f00"/>
+  <path d="M110 94 V52 L140 40 L162 72 V94Z" fill="#f2b705"/>
+  <path d="M124 18 L140 40 L132 43 L120 22Z" fill="#cfe8f5" opacity=".85"/>
+  <path d="M132 42 L142 28 M138 28 H148" stroke="#333" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="160" cy="68" r="5" fill="#ffe9a0"/>
+  <text x="56" y="84" font-size="11" fill="#7b3f00" text-anchor="middle" font-weight="600">สามล้อ</text>
+  <circle cx="40" cy="98" r="16" fill="#222"/><circle cx="40" cy="98" r="7" fill="#9e9e9e"/>
+  <circle cx="150" cy="100" r="14" fill="#222"/><circle cx="150" cy="100" r="6" fill="#9e9e9e"/>
+</symbol>
+
+<!-- ชายขับกระบะ: ผอม ใส่เสื้อกันหนาว -->
+<symbol id="thin" viewBox="0 0 100 220">
+  <rect x="38" y="140" width="10" height="68" rx="4" fill="#2d3e63"/>
+  <rect x="52" y="140" width="10" height="68" rx="4" fill="#2d3e63"/>
+  <ellipse cx="42" cy="211" rx="9" ry="5" fill="#222"/><ellipse cx="58" cy="211" rx="9" ry="5" fill="#222"/>
+  <path d="M30 74 Q50 54 70 74Z" fill="#245a40"/>
+  <rect x="22" y="76" width="11" height="62" rx="5.5" fill="#2f7352"/>
+  <rect x="67" y="76" width="11" height="62" rx="5.5" fill="#2f7352"/>
+  <rect x="30" y="68" width="40" height="80" rx="12" fill="#2f7352"/>
+  <path d="M31 92 H69 M31 112 H69 M31 132 H69 M23 100 H33 M67 100 H77 M23 120 H33 M67 120 H77" stroke="#245a40" stroke-width="2"/>
+  <line x1="50" y1="70" x2="50" y2="146" stroke="#ddd" stroke-width="1.5"/>
+  <circle cx="27.5" cy="140" r="5" fill="#e3b58c"/><circle cx="72.5" cy="140" r="5" fill="#e3b58c"/>
+  <rect x="45" y="56" width="10" height="13" fill="#e3b58c"/>
+  <ellipse cx="50" cy="40" rx="14" ry="19" fill="#e3b58c"/>
+  <ellipse cx="36" cy="42" rx="3" ry="5" fill="#e3b58c"/><ellipse cx="64" cy="42" rx="3" ry="5" fill="#e3b58c"/>
+  <path d="M36 36 Q37 17 52 18 Q66 19 64 36 Q60 27 50 27 Q40 27 36 36Z" fill="#1b1b1b"/>
+  <path d="M41 36 L48 37.5 M52 37.5 L59 36" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="45" cy="42" r="1.8" fill="#222"/><circle cx="55" cy="42" r="1.8" fill="#222"/>
+  <path d="M40 47 Q41 52 44 55 M60 47 Q59 52 56 55" stroke="#b5835c" stroke-width="1" fill="none"/>
+  <path d="M46 51 Q50 53 54 51" stroke="#7a3b2a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+</symbol>
+
+<!-- ลุงขับสามล้อ: มีอายุ ขี้เมา (ตัว) -->
+<symbol id="drunkBase" viewBox="0 0 120 220">
+  <rect x="44" y="150" width="14" height="50" rx="5" fill="#6b4e2e"/>
+  <rect x="62" y="150" width="14" height="50" rx="5" fill="#6b4e2e"/>
+  <rect x="46" y="198" width="10" height="8" fill="#b97a50"/><rect x="64" y="198" width="10" height="8" fill="#b97a50"/>
+  <ellipse cx="50" cy="210" rx="11" ry="4.5" fill="#7a1f1f"/><ellipse cx="70" cy="210" rx="11" ry="4.5" fill="#7a1f1f"/>
+  <rect x="20" y="84" width="14" height="58" rx="7" fill="#b97a50"/>
+  <rect x="86" y="84" width="14" height="58" rx="7" fill="#b97a50"/>
+  <circle cx="27" cy="144" r="7" fill="#b97a50"/><circle cx="93" cy="144" r="7" fill="#b97a50"/>
+  <ellipse cx="60" cy="116" rx="31" ry="40" fill="#e6dfc8"/>
+  <path d="M42 80 Q60 92 78 80" stroke="#b97a50" stroke-width="10" fill="none"/>
+  <ellipse cx="70" cy="122" rx="6" ry="4" fill="#cbbf98"/><ellipse cx="49" cy="104" rx="4" ry="3" fill="#cbbf98"/>
+  <rect x="30" y="142" width="60" height="11" rx="3" fill="url(#pk)"/>
+  <rect x="52" y="66" width="16" height="14" fill="#b97a50"/>
+  <circle cx="60" cy="50" r="23" fill="#c4875c"/>
+  <ellipse cx="37" cy="52" rx="4" ry="6" fill="#c4875c"/><ellipse cx="83" cy="52" rx="4" ry="6" fill="#c4875c"/>
+  <path d="M38 52 Q35 34 45 29 L47 40 Q42 44 41 54Z" fill="#d0d0d0"/>
+  <path d="M82 52 Q85 34 75 29 L73 40 Q78 44 79 54Z" fill="#d0d0d0"/>
+  <path d="M52 29 Q58 23 66 29 M55 28 Q60 25 63 28" stroke="#d0d0d0" fill="none" stroke-width="1.5"/>
+  <path d="M50 37 Q60 34 70 37 M52 41 Q60 39 68 41" stroke="#8a5a3c" stroke-width="1" fill="none"/>
+  <ellipse cx="46" cy="60" rx="6" ry="4" fill="#ff4a4a" opacity=".5"/><ellipse cx="74" cy="60" rx="6" ry="4" fill="#ff4a4a" opacity=".5"/>
+  <g fill="#8d8d8d"><circle cx="50" cy="67" r=".9"/><circle cx="54" cy="72" r=".9"/><circle cx="66" cy="72" r=".9"/><circle cx="70" cy="67" r=".9"/><circle cx="58" cy="75" r=".9"/><circle cx="62" cy="75" r=".9"/><circle cx="47" cy="63" r=".9"/><circle cx="73" cy="63" r=".9"/></g>
+  <circle cx="60" cy="57" r="5.5" fill="#e04a35"/>
+</symbol>
+<!-- หน้าโวยวาย + ขวดเหล้า -->
+<symbol id="drunk" viewBox="0 0 120 220">
+  <use href="#drunkBase" width="120" height="220"/>
+  <path d="M45 43 L55 47 M75 43 L65 47" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M46 51 Q50 49 54 51 M66 51 Q70 49 74 51" stroke="#222" stroke-width="2" fill="none"/>
+  <ellipse cx="60" cy="68" rx="7" ry="5" fill="#5a1a1a"/>
+  <g transform="translate(95,130) rotate(18)"><rect x="-5" y="-6" width="10" height="26" rx="3" fill="#6b3d12"/><rect x="-2" y="-14" width="4" height="9" fill="#6b3d12"/><rect x="-5" y="2" width="10" height="8" fill="#f2d16b"/></g>
+</symbol>
+<!-- หน้าเศร้า (ตอนโดนจับ) -->
+<symbol id="drunkSad" viewBox="0 0 120 220">
+  <use href="#drunkBase" width="120" height="220"/>
+  <path d="M45 46 L55 43 M75 46 L65 43" stroke="#9a9a9a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M46 51 Q50 54 54 51 M66 51 Q70 54 74 51" stroke="#222" stroke-width="2" fill="none"/>
+  <path d="M53 71 Q60 65 67 71" stroke="#5a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M74 55 Q72 60 74 62 Q76 60 74 55Z" fill="#7fd3ff"/>
+</symbol>
+
+<!-- ตำรวจไทยในเครื่องแบบสีกากี -->
+<symbol id="police" viewBox="0 0 100 220">
+  <rect x="35" y="140" width="14" height="64" rx="4" fill="#7a5a32"/>
+  <rect x="51" y="140" width="14" height="64" rx="4" fill="#7a5a32"/>
+  <path d="M30 203 H50 V212 H27Z" fill="#111"/><path d="M50 203 H70 L73 212 H50Z" fill="#111"/>
+  <rect x="18" y="74" width="12" height="60" rx="6" fill="#8b6a3e"/>
+  <rect x="70" y="74" width="12" height="60" rx="6" fill="#8b6a3e"/>
+  <circle cx="24" cy="137" r="5.5" fill="#d9a67a"/><circle cx="76" cy="137" r="5.5" fill="#d9a67a"/>
+  <rect x="27" y="68" width="46" height="76" rx="8" fill="#8b6a3e"/>
+  <path d="M43 68 L50 80 L57 68Z" fill="#d9a67a"/>
+  <path d="M40 68 L50 82 L60 68" fill="none" stroke="#6e5230" stroke-width="2"/>
+  <line x1="50" y1="82" x2="50" y2="134" stroke="#6e5230" stroke-width="1.5"/>
+  <g fill="#d4af37"><circle cx="50" cy="92" r="1.5"/><circle cx="50" cy="104" r="1.5"/><circle cx="50" cy="116" r="1.5"/><circle cx="50" cy="128" r="1.5"/></g>
+  <rect x="32" y="88" width="13" height="14" rx="2" fill="none" stroke="#6e5230" stroke-width="1.5"/>
+  <rect x="55" y="88" width="13" height="14" rx="2" fill="none" stroke="#6e5230" stroke-width="1.5"/>
+  <path d="M38.5 76 L42 79 L38.5 85 L35 79Z" fill="#d4af37"/>
+  <rect x="55" y="80" width="13" height="4" fill="#111"/>
+  <rect x="27" y="68" width="14" height="6" rx="2" fill="#3a2a18"/><rect x="59" y="68" width="14" height="6" rx="2" fill="#3a2a18"/>
+  <circle cx="34" cy="71" r="1.3" fill="#d4af37"/><circle cx="66" cy="71" r="1.3" fill="#d4af37"/>
+  <path d="M70 72 Q62 90 68 100" stroke="#e8e8e8" stroke-width="1.5" fill="none"/>
+  <rect x="27" y="134" width="46" height="8" fill="#1a1a1a"/><rect x="46" y="134" width="8" height="8" fill="#d4af37"/>
+  <rect x="68" y="138" width="9" height="16" rx="2" fill="#1a1a1a"/>
+  <rect x="44" y="56" width="12" height="13" fill="#d9a67a"/>
+  <ellipse cx="50" cy="42" rx="15" ry="18" fill="#d9a67a"/>
+  <ellipse cx="35" cy="44" rx="3" ry="5" fill="#d9a67a"/><ellipse cx="65" cy="44" rx="3" ry="5" fill="#d9a67a"/>
+  <path d="M41 39 H48 M52 39 H59" stroke="#2a1a10" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="45" cy="43" r="1.8" fill="#222"/><circle cx="55" cy="43" r="1.8" fill="#222"/>
+  <path d="M44 51 Q50 48 56 51" stroke="#2a1a10" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M47 55 H53" stroke="#7a3b2a" stroke-width="1.5" stroke-linecap="round"/>
+  <path d="M31 33 Q32 15 50 14 Q68 15 69 33Z" fill="#7a5a32"/>
+  <rect x="33" y="27" width="34" height="7" fill="#2a1d10"/>
+  <line x1="33" y1="30.5" x2="67" y2="30.5" stroke="#d4af37" stroke-width="1"/>
+  <path d="M32 33 H68 Q62 42 40 40Z" fill="#111"/>
+  <circle cx="50" cy="22" r="4.5" fill="#d4af37"/><circle cx="50" cy="22" r="2" fill="#a07d1c"/>
+</symbol>
+
+<!-- รถตำรวจ -->
+<symbol id="policecar" viewBox="0 0 200 110">
+  <path d="M6 84 V48 L58 44 L80 16 H150 L170 44 H196 V84Z" fill="#f5f5f5" stroke="#bbb"/>
+  <path d="M86 22 H116 V44 H70Z" fill="#c4e2f2"/><path d="M120 22 H146 L162 44 H120Z" fill="#c4e2f2"/>
+  <rect x="6" y="58" width="190" height="9" fill="#1a3d7c"/>
+  <text x="120" y="80" font-size="12" fill="#1a3d7c" text-anchor="middle" font-weight="800">ตำรวจ POLICE</text>
+  <rect x="94" y="8" width="20" height="9" rx="2" fill="#ff1f1f" class="blink"/>
+  <rect x="116" y="8" width="20" height="9" rx="2" fill="#1f5bff" class="blink2"/>
+  <circle cx="50" cy="88" r="17" fill="#222"/><circle cx="50" cy="88" r="7" fill="#9e9e9e"/>
+  <circle cx="160" cy="88" r="17" fill="#222"/><circle cx="160" cy="88" r="7" fill="#9e9e9e"/>
+</symbol>
+</svg>
+
+<div id="dots"></div>
+
+<main id="story">
+
+<!-- ฉาก 0 : ปก -->
+<section class="scene">
+  <div class="stage">
+    <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMax slice">
+      <use href="#street" width="360" height="520"/>
+      <use href="#pickup" x="150" y="345" width="200" height="85"/>
+      <use href="#samlor" x="10" y="350" width="120" height="80"/>
+    </svg>
+    <div class="cover-title">
+      <small>เรื่องเล่าจากทางแยก ทล.2094 × 2177</small>
+      <h1>ยูเทิน<span>วันนั้น</span></h1>
+      <p>ชนท้ายแล้วโวยวาย… สุดท้ายใครโดนจับ?</p>
+    </div>
+    <div class="hint">ปัดขึ้นเพื่อเริ่มเรื่อง ▼</div>
+  </div>
+</section>
+
+<!-- ฉาก 1 : ตัวละคร -->
+<section class="scene" style="--accent:#7fd3ff">
+  <div class="stage">
+    <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="520" fill="url(#spot)"/>
+      <ellipse cx="58" cy="402" rx="46" ry="10" fill="#000" opacity=".35"/>
+      <ellipse cx="178" cy="402" rx="56" ry="10" fill="#000" opacity=".35"/>
+      <ellipse cx="300" cy="402" rx="46" ry="10" fill="#000" opacity=".35"/>
+      <use href="#thin" x="8" y="180" width="100" height="220"/>
+      <g class="wobble"><use href="#drunk" x="118" y="180" width="120" height="220"/></g>
+      <text x="185" y="170" class="hic" font-size="14" fill="#ffd54f">ฮึก!</text>
+      <use href="#police" x="250" y="180" width="100" height="220"/>
+      <g text-anchor="middle">
+        <text x="58" y="436" font-size="16" fill="#fff" font-weight="600">เอก</text>
+        <text x="58" y="456" font-size="11" fill="#9fb3c8">คนขับกระบะเก่า</text>
+        <text x="178" y="436" font-size="16" fill="#fff" font-weight="600">ลุงเชิด</text>
+        <text x="178" y="456" font-size="11" fill="#9fb3c8">คนขับสามล้อ</text>
+        <text x="300" y="436" font-size="16" fill="#fff" font-weight="600">ด.ต.สมชาย</text>
+        <text x="300" y="456" font-size="11" fill="#9fb3c8">ตำรวจจราจร</text>
+      </g>
+      <text x="180" y="70" font-size="24" fill="#fff" text-anchor="middle" font-weight="800">ตัวละคร</text>
+    </svg>
+  </div>
+  <div class="caption">
+    <span class="tag">แนะนำตัวละคร</span>
+    <h2>3 คน 1 ทางแยก</h2>
+    <p><b>เอก</b> หนุ่มผอมในเสื้อกันหนาว ขับกระบะเก่า 4 ประตู · <b>ลุงเชิด</b> ขาประจำวงเหล้า ขับสามล้อ · <b>ด.ต.สมชาย</b> ตำรวจในเครื่องแบบสีกากี</p>
+  </div>
+</section>
+
+<!-- ฉาก 2 : แผนที่ -->
+<section class="scene" data-run="map" style="--accent:#ff5252">
+  <div class="stage">
+    <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="520" fill="#9a8c5c"/>
+      <g fill="#4d7a35" opacity=".9"><circle cx="40" cy="60" r="30"/><circle cx="70" cy="330" r="34"/><circle cx="30" cy="460" r="26"/><circle cx="330" cy="200" r="24"/></g>
+      <rect x="20" y="150" width="60" height="44" fill="#7a5245"/><rect x="18" y="250" width="56" height="40" fill="#8c8c8c"/>
+      <rect x="232" y="300" width="52" height="40" fill="#8a4b3a"/><rect x="230" y="350" width="60" height="54" fill="#6f9c8a"/><rect x="232" y="420" width="50" height="40" fill="#8a4b3a"/>
+      <rect x="290" y="250" width="58" height="46" fill="#a87866"/>
+      <text x="319" y="244" font-size="10" fill="#fff" text-anchor="middle" font-weight="600">ธ.ก.ส.</text>
+      <path d="M440 50 C330 80 250 120 212 230" stroke="#6b6f73" stroke-width="64" fill="none"/>
+      <rect x="105" y="0" width="110" height="520" fill="#6b6f73"/>
+      <path d="M420 56 C330 82 255 122 222 200" stroke="#eee" stroke-width="1.5" stroke-dasharray="10 10" fill="none"/>
+      <line x1="158" y1="0" x2="158" y2="520" stroke="#f4c430" stroke-width="2"/>
+      <line x1="162" y1="0" x2="162" y2="520" stroke="#f4c430" stroke-width="2"/>
+      <line x1="132" y1="0" x2="132" y2="520" stroke="#fff" stroke-width="1.5" stroke-dasharray="12 12"/>
+      <line x1="188" y1="0" x2="188" y2="520" stroke="#fff" stroke-width="1.5" stroke-dasharray="12 12"/>
+      <g transform="translate(290,86)"><rect width="38" height="20" rx="4" fill="#fff" stroke="#333"/><text x="19" y="15" font-size="11" text-anchor="middle" fill="#111">2177</text></g>
+      <g transform="translate(222,470)"><rect width="38" height="20" rx="4" fill="#fff" stroke="#333"/><text x="19" y="15" font-size="11" text-anchor="middle" fill="#111">2094</text></g>
+      <g transform="translate(222,20)"><rect width="38" height="20" rx="4" fill="#fff" stroke="#333"/><text x="19" y="15" font-size="11" text-anchor="middle" fill="#111">2094</text></g>
+      <g transform="translate(26,26)"><circle r="16" fill="rgba(0,0,0,.4)"/><path d="M0 -11 L5 4 L0 1 L-5 4Z" fill="#fff"/><text y="14" font-size="8" fill="#fff" text-anchor="middle">N</text></g>
+      <path id="redP" d="M135 470 L135 215 C135 165 185 165 185 215 L185 300" stroke="#ff2a2a" stroke-width="4" fill="none" stroke-dasharray="8 6" marker-end="url(#arR)" opacity=".85"/>
+      <path id="blueP" d="M380 100 C300 118 240 150 212 222 Q196 252 185 268" stroke="#2a6bff" stroke-width="4" fill="none" stroke-dasharray="8 6" marker-end="url(#arB)" opacity=".85"/>
+      <g id="mPickup" transform="translate(135,470) rotate(-90)">
+        <rect x="-19" y="-9" width="38" height="18" rx="3" fill="#6b8fb0" stroke="#fff" stroke-width="1"/>
+        <rect x="-16" y="-6" width="15" height="12" fill="#46627c"/>
+        <rect x="3" y="-7" width="9" height="14" rx="2" fill="#c4e2f2"/>
+      </g>
+      <g id="mSamlor" transform="translate(380,100) rotate(165)">
+        <path d="M-13 -8 H6 L14 0 L6 8 H-13Z" fill="#f2b705" stroke="#fff" stroke-width="1"/>
+        <rect x="-11" y="-6" width="13" height="12" fill="#2e7d32"/>
+      </g>
+      <g id="mBoom">
+        <path d="M185 262 l8 10 l12 -4 l-6 12 l12 6 l-14 3 l2 13 l-10 -8 l-9 10 l-1 -13 l-13 -2 l11 -7 l-6 -11 l12 3z" fill="#ffeb3b" stroke="#ff5722" stroke-width="2"/>
+        <text x="236" y="276" font-size="18" fill="#fff" font-weight="800" stroke="#d32f2f" stroke-width=".8">โครม!</text>
+      </g>
+      <g transform="translate(14,486)" font-size="12" fill="#fff">
+        <rect width="200" height="26" rx="13" fill="rgba(0,0,0,.55)"/>
+        <line x1="12" y1="13" x2="30" y2="13" stroke="#ff2a2a" stroke-width="4"/><text x="36" y="17">กระบะยูเทิน</text>
+        <line x1="108" y1="13" x2="126" y2="13" stroke="#2a6bff" stroke-width="4"/><text x="132" y="17">สามล้อ</text>
+      </g>
+    </svg>
+    <button class="replay" onclick="runMap()">↻ เล่นซ้ำ</button>
+  </div>
+  <div class="caption">
+    <span class="tag">ฉากที่ 1 · จุดเกิดเหตุ</span>
+    <h2>ยูเทินไปก่อนแล้วแท้ๆ</h2>
+    <p>เอกขับกระบะมาตาม ทล.2094 แล้วกลับรถตาม<b style="color:#ff6b6b">ลูกศรแดง</b> ขณะที่ลุงเชิดขับสามล้อออกจาก ทล.2177 ตาม<b style="color:#7aa6ff">ลูกศรน้ำเงิน</b> โดยไม่ชะลอความเร็วเลย</p>
+  </div>
+</section>
+
+<!-- ฉาก 3 : ชน -->
+<section class="scene" style="--accent:#ff9800">
+  <div class="stage shake">
+    <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMax slice">
+      <use href="#street" width="360" height="520"/>
+      <g class="hit"><use href="#pickup" x="150" y="345" width="200" height="85"/></g>
+      <g class="speed" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8">
+        <line x1="-10" y1="370" x2="20" y2="370"/><line x1="-20" y1="392" x2="15" y2="392"/><line x1="-5" y1="410" x2="25" y2="410"/>
+      </g>
+      <g class="samlor-in"><use href="#samlor" x="34" y="350" width="120" height="80"/></g>
+      <g class="boom">
+        <path d="M150 330 l12 18 l20 -10 l-8 20 l22 8 l-22 8 l10 20 l-20 -8 l-10 20 l-6 -20 l-22 6 l12 -18 l-18 -14 l22 -2 l-2 -22z" fill="#ffeb3b" stroke="#ff5722" stroke-width="3"/>
+        <rect x="186" y="440" width="10" height="5" fill="#d32f2f" transform="rotate(25 190 442)"/>
+        <rect x="120" y="448" width="8" height="5" fill="#f2b705" transform="rotate(-30 124 450)"/>
+        <text x="180" y="300" font-size="44" font-weight="800" fill="#fff" stroke="#d32f2f" stroke-width="2" text-anchor="middle">โครม!!</text>
+      </g>
+    </svg>
+  </div>
+  <div class="caption">
+    <span class="tag">ฉากที่ 2 · ชนท้าย</span>
+    <h2>โครม!</h2>
+    <p>สามล้อพุ่งเข้ามาด้วยความเร็วเท่าเดิม แล้วชนเข้าที่<b>ท้ายกระบะ</b>ที่เลี้ยวกลับรถเข้าเลนไปแล้ว</p>
+  </div>
+</section>
+
+<!-- ฉาก 4 : โวยวาย -->
+<section class="scene" style="--accent:#ff5252">
+  <div class="stage">
+    <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMax slice">
+      <use href="#street" width="360" height="520"/>
+      <use href="#pickup" x="190" y="318" width="160" height="68"/>
+      <use href="#samlor" x="80" y="322" width="96" height="64"/>
+      <use href="#thin" x="22" y="268" width="95" height="209"/>
+      <g class="wobble"><use href="#drunk" x="210" y="258" width="120" height="220"/></g>
+      <text x="300" y="262" class="hic" font-size="14" fill="#d32f2f" font-weight="600">ฮึก!</text>
+      <g class="bub" data-x="150" data-y="24" data-w="200" data-tx="262" data-ty="262" data-delay=".2" data-shout="1">เฮ้ย! ไอ้หนุ่ม!|ยูเทินไม่ดูตาม้าตาเรือเลยนะ!</g>
+      <g class="bub" data-x="10" data-y="100" data-w="180" data-tx="70" data-ty="272" data-delay="1.4">ลุงครับ ผมเลี้ยวเข้าเลน|ไปก่อนแล้วนะครับ|ลุงไม่ชะลอเองนะ</g>
+      <g class="bub" data-x="160" data-y="120" data-w="190" data-tx="270" data-ty="262" data-delay="2.6" data-shout="1">จ่ายค่าเสียหายมาเลย!|ไม่เคลียร์! ไม่คุย!|เรียกตำรวจมาเลย!!</g>
+      <g class="bub" data-x="10" data-y="210" data-w="150" data-tx="70" data-ty="272" data-delay="3.8">โอเคครับ งั้นผม|โทรเรียกตำรวจนะ</g>
+    </svg>
+  </div>
+  <div class="caption">
+    <span class="tag">ฉากที่ 3 · โวยวาย</span>
+    <h2>ไม่เคลียร์! เรียกตำรวจอย่างเดียว!</h2>
+    <p>ลุงเชิดเดินลงมาโวยวายเสียงดังเรื่องค่าเสียหาย ส่วนเอกพยายามคุยดีๆ แต่ลุงไม่ยอมคุยและยืนยันว่าจะให้ตำรวจมาตัดสินเท่านั้น</p>
+  </div>
+</section>
+
+<!-- ฉาก 5 : ตำรวจมาถึง -->
+<section class="scene" style="--accent:#448aff">
+  <div class="stage">
+    <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMax slice">
+      <use href="#street" width="360" height="520"/>
+      <use href="#thin" x="8" y="270" width="92" height="203"/>
+      <g class="wobble"><use href="#drunk" x="108" y="262" width="115" height="211"/></g>
+      <g class="slide-r"><use href="#police" x="240" y="258" width="98" height="216"/></g>
+      <g class="bub" data-x="170" data-y="40" data-w="180" data-tx="290" data-ty="258" data-delay="1.1">สวัสดีครับ|เกิดอะไรขึ้นครับ?</g>
+      <g class="bub" data-x="40" data-y="118" data-w="190" data-tx="165" data-ty="262" data-delay="2.1" data-shout="1">หมวด! ไอ้หนุ่มนี่|มันขวางรถผม! ฮึก!</g>
+      <g class="bub" data-x="130" data-y="196" data-w="220" data-tx="290" data-ty="258" data-delay="3.2">ตามขั้นตอน ขอตรวจวัด|แอลกอฮอล์<tspan>ทั้งสองท่าน</tspan>ก่อนนะครับ</g>
+    </svg>
+    <div class="siren"></div>
+  </div>
+  <div class="caption">
+    <span class="tag">ฉากที่ 4 · ตำรวจมาถึง</span>
+    <h2>วี้หว่อ วี้หว่อ…</h2>
+    <p>ด.ต.สมชายมาถึงที่เกิดเหตุ ฟังทั้งสองฝ่าย แล้วขอ<b>ตรวจวัดแอลกอฮอล์ทั้งสองคน</b>ตามขั้นตอน คราวนี้ลุงเชิดเริ่มเสียงอ่อยลง…</p>
+  </div>
+</section>
+
+<!-- ฉาก 6 : เป่าวัด -->
+<section class="scene" data-run="breath" style="--accent:#ffd54f">
+  <div class="stage">
+    <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMax slice">
+      <use href="#street" width="360" height="520"/>
+      <g transform="translate(14,22)">
+        <rect id="p1" width="160" height="172" rx="14" fill="#1e2a38" stroke="#4caf50" stroke-width="3"/>
+        <text x="80" y="26" fill="#fff" text-anchor="middle" font-size="13">เอก (กระบะ)</text>
+        <rect x="16" y="38" width="128" height="62" rx="8" fill="#0d1b12"/>
+        <text id="m1" x="80" y="83" fill="#5dff8a" font-size="36" text-anchor="middle" font-family="monospace">000</text>
+        <text x="80" y="120" fill="#9fb3c8" font-size="12" text-anchor="middle">mg%</text>
+        <text id="r1" class="res" x="80" y="152" fill="#5dff8a" font-size="17" text-anchor="middle" font-weight="600">✓ ไม่พบแอลกอฮอล์</text>
+      </g>
+      <g transform="translate(186,22)">
+        <rect id="p2" width="160" height="172" rx="14" fill="#1e2a38" stroke="#ff5252" stroke-width="3"/>
+        <text x="80" y="26" fill="#fff" text-anchor="middle" font-size="13">ลุงเชิด (สามล้อ)</text>
+        <rect x="16" y="38" width="128" height="62" rx="8" fill="#1b0d0d"/>
+        <text id="m2" x="80" y="83" fill="#ff6b6b" font-size="36" text-anchor="middle" font-family="monospace">000</text>
+        <text x="80" y="120" fill="#9fb3c8" font-size="12" text-anchor="middle">mg%</text>
+        <text id="r2" class="res" x="80" y="152" fill="#ff6b6b" font-size="17" text-anchor="middle" font-weight="600">✗ เกินกฎหมายกำหนด!</text>
+      </g>
+      <g transform="translate(70,204)">
+        <rect width="220" height="24" rx="12" fill="rgba(0,0,0,.6)"/>
+        <text x="110" y="17" font-size="12" fill="#ffd54f" text-anchor="middle">เกณฑ์ตามกฎหมาย: ไม่เกิน 50 mg%</text>
+      </g>
+      <use href="#thin" x="10" y="284" width="85" height="187"/>
+      <use href="#police" x="132" y="272" width="90" height="198"/>
+      <g><rect x="198" y="374" width="12" height="24" rx="3" fill="#222"/><rect x="200" y="378" width="8" height="7" fill="#5dff8a"/><rect x="202" y="362" width="4" height="13" fill="#eee"/></g>
+      <g class="wobble"><use href="#drunk" x="236" y="270" width="110" height="202"/></g>
+      <text x="320" y="272" class="hic" font-size="13" fill="#d32f2f" font-weight="600">ฮึก!</text>
+    </svg>
+  </div>
+  <div class="caption">
+    <span class="tag">ฉากที่ 5 · ผลการเป่า</span>
+    <h2>ความจริงปรากฏ</h2>
+    <p>เครื่องวัดของเอกขึ้น <b>0</b> ส่วนของลุงเชิดพุ่งไปถึง <b style="color:#ff6b6b">165 mg%</b> เกินเกณฑ์ที่กฎหมายกำหนดไว้ 50 mg% ไปกว่า 3 เท่า</p>
+  </div>
+</section>
+
+<!-- ฉาก 7 : ควบคุมตัว -->
+<section class="scene" style="--accent:#ff5252">
+  <div class="stage">
+    <svg viewBox="0 0 360 520" preserveAspectRatio="xMidYMax slice">
+      <use href="#street" width="360" height="520"/>
+      <use href="#policecar" x="170" y="300" width="200" height="110"/>
+      <use href="#thin" x="6" y="280" width="88" height="194"/>
+      <use href="#drunkSad" x="128" y="266" width="112" height="206"/>
+      <g transform="translate(184,388)"><circle cx="-8" cy="0" r="6" fill="none" stroke="#bbb" stroke-width="3"/><circle cx="8" cy="0" r="6" fill="none" stroke="#bbb" stroke-width="3"/><line x1="-2" y1="0" x2="2" y2="0" stroke="#bbb" stroke-width="3"/></g>
+      <use href="#police" x="244" y="260" width="98" height="216"/>
+      <g class="bub" data-x="150" data-y="30" data-w="200" data-tx="290" data-ty="260" data-delay=".3">ขอควบคุมตัวไปดำเนินคดี|ข้อหาเมาแล้วขับนะครับ</g>
+      <g class="bub" data-x="96" data-y="112" data-w="180" data-tx="184" data-ty="266" data-delay="1.2">โธ่เอ๊ย… รู้งี้|ไม่เรียกตำรวจก็ดี</g>
+      <g class="bub" data-x="8" data-y="194" data-w="140" data-tx="50" data-ty="280" data-delay="2.2">เฮ้อ… ดีนะที่|ผมไม่ได้ดื่ม</g>
+      <g class="stamp" transform="translate(180,262)">
+        <rect x="-86" y="-24" width="172" height="48" rx="6" fill="rgba(255,255,255,.85)" stroke="#d32f2f" stroke-width="4"/>
+        <text y="10" font-size="26" font-weight="800" fill="#d32f2f" text-anchor="middle">ดำเนินคดี</text>
+      </g>
+    </svg>
+  </div>
+  <div class="caption">
+    <span class="tag">ฉากที่ 6 · ควบคุมตัว</span>
+    <h2>เรียกตำรวจมาเอง สุดท้ายโดนเอง</h2>
+    <p>ตำรวจควบคุมตัวลุงเชิดไปดำเนินคดีข้อหา<b>เมาแล้วขับ</b> เอกได้กลับบ้านอย่างปลอดภัย พร้อมบทเรียนว่าการเรียกตำรวจไม่ได้ช่วยฝ่ายที่โวยวายดังที่สุดเสมอไป</p>
+  </div>
+</section>
+
+<!-- ฉาก 8 : บทเรียน -->
+<section class="scene">
+  <div class="ending">
+    <h1>เมา<span>ไม่</span>ขับ<br>กลับบ้านปลอดภัย</h1>
+    <p class="sub">ข้อคิดจากเรื่องนี้</p>
+    <div class="card"><h3>เมาแล้วขับ = มีความผิดตามกฎหมาย</h3><p>ผู้ขับขี่ทั่วไปต้องมีแอลกอฮอล์ในเลือดไม่เกิน 50 mg% ถ้าเกิน มีโทษจำคุกไม่เกิน 1 ปี หรือปรับ 5,000–20,000 บาท หรือทั้งจำทั้งปรับ และอาจถูกพักใช้หรือเพิกถอนใบขับขี่</p></div>
+    <div class="card"><h3>ถึงทางแยกต้องชะลอ</h3><p>ก่อนออกจากทางแยกเข้าถนนใหญ่ ควรชะลอและดูรถที่อยู่ในเลนก่อนทุกครั้ง</p></div>
+    <div class="card"><h3>เกิดเหตุแล้วต้องใจเย็น</h3><p>ถ่ายรูปที่เกิดเหตุ เก็บคลิปกล้องหน้ารถ แล้วแจ้ง 191 หรือตำรวจทางหลวง 1193</p></div>
+    <button class="btn" onclick="document.querySelector('.scene').scrollIntoView({behavior:'smooth'})">↺ อ่านอีกครั้ง</button>
+  </div>
+</section>
+
+</main>
+
+<script>
+const NS='http://www.w3.org/2000/svg';
+const story=document.getElementById('story');
+const scenes=[...document.querySelectorAll('.scene')];
+const dots=document.getElementById('dots');
+
+/* สร้างจุดนำทาง */
+scenes.forEach(s=>{const b=document.createElement('button');b.onclick=()=>s.scrollIntoView({behavior:'smooth'});dots.appendChild(b);});
+
+/* สร้างกล่องคำพูด */
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e;}
+document.querySelectorAll('g.bub').forEach(g=>{
+  const lines=g.textContent.trim().split('|');g.textContent='';
+  const x=+g.dataset.x,y=+g.dataset.y,w=+g.dataset.w,tx=+g.dataset.tx,ty=+g.dataset.ty;
+  const shout=g.dataset.shout==='1';
+  const h=lines.length*19+16;
+  const stroke=shout?'#d32f2f':'#333',fill=shout?'#fff4f4':'#fff';
+  const bx=Math.min(Math.max(tx,x+18),x+w-18);
+  const tipY=Math.min(ty,y+h+40);
+  g.appendChild(el('rect',{x,y,width:w,height:h,rx:12,fill,stroke,'stroke-width':shout?2.5:1.8}));
+  g.appendChild(el('path',{d:`M${bx-8} ${y+h-1} L${tx} ${tipY} L${bx+8} ${y+h-1}Z`,fill,stroke,'stroke-width':shout?2.5:1.8,'stroke-linejoin':'round'}));
+  g.appendChild(el('line',{x1:bx-6.5,y1:y+h-1,x2:bx+6.5,y2:y+h-1,stroke:fill,'stroke-width':4}));
+  lines.forEach((t,i)=>{const tx2=el('text',{x:x+w/2,y:y+22+i*19,'text-anchor':'middle','font-size':14,fill:shout?'#b71c1c':'#222','font-weight':shout?600:400});tx2.textContent=t;g.appendChild(tx2);});
+  g.style.animationDelay=(g.dataset.delay||0)+'s';
+});
+
+/* ฉากแผนที่: ขยับรถตามเส้นทาง */
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+let mapTok=0;
+function poseAt(node,path,p){
+  const L=path.getTotalLength(),d=p*L;
+  const a=path.getPointAtLength(Math.max(d-1,0)),b=path.getPointAtLength(Math.min(d+1,L)),pt=path.getPointAtLength(d);
+  node.setAttribute('transform',`translate(${pt.x},${pt.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI})`);
+}
+function along(node,path,dur,delay,tok,fn,done){
+  let st=null;
+  (function step(t){
+    if(tok!==mapTok)return;
+    if(st===null)st=t;
+    const raw=Math.min(Math.max((t-st-delay)/dur,0),1);
+    poseAt(node,path,fn(raw));
+    if(raw<1)requestAnimationFrame(step);else done&&done();
+  })(performance.now());
+}
+function runMap(){
+  const tok=++mapTok;
+  const car=document.getElementById('mPickup'),sam=document.getElementById('mSamlor'),boom=document.getElementById('mBoom');
+  const rp=document.getElementById('redP'),bp=document.getElementById('blueP');
+  boom.classList.remove('show');
+  poseAt(car,rp,0);poseAt(sam,bp,0);
+  along(car,rp,4800,300,tok,ease);
+  along(sam,bp,2400,2800,tok,t=>t,()=>boom.classList.add('show')); /* สามล้อวิ่งความเร็วคงที่ ไม่ชะลอ */
+}
+
+/* ฉากเป่าวัดแอลกอฮอล์ */
+let brTok=0;
+function countTo(node,target,dur,delay,tok,done){
+  let st=null;
+  (function step(t){
+    if(tok!==brTok)return;
+    if(st===null)st=t;
+    const p=Math.min(Math.max((t-st-delay)/dur,0),1);
+    const v=Math.round(target*p+(p<1&&p>0?Math.random()*8:0));
+    node.textContent=String(Math.min(v,999)).padStart(3,'0');
+    if(p<1)requestAnimationFrame(step);else{node.textContent=String(target).padStart(3,'0');done&&done();}
+  })(performance.now());
+}
+function runBreath(){
+  const tok=++brTok;
+  const m1=document.getElementById('m1'),m2=document.getElementById('m2');
+  const r1=document.getElementById('r1'),r2=document.getElementById('r2'),p2=document.getElementById('p2');
+  r1.classList.remove('show');r2.classList.remove('show');p2.classList.remove('alarm');
+  m1.textContent='000';m2.textContent='000';
+  countTo(m1,0,1200,500,tok,()=>r1.classList.add('show'));
+  countTo(m2,165,2200,2000,tok,()=>{r2.classList.add('show');p2.classList.add('alarm');});
+}
+const runners={map:runMap,breath:runBreath};
+
+/* ตรวจจับฉากที่กำลังแสดง */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    const s=e.target;
+    if(e.isIntersecting){
+      s.classList.add('active');
+      const i=scenes.indexOf(s);
+      [...dots.children].forEach((d,j)=>d.classList.toggle('on',i===j));
+      if(s.dataset.run)runners[s.dataset.run]();
+    }else s.classList.remove('active');
+  });
+},{root:story,threshold:.55});
+scenes.forEach(s=>io.observe(s));
+</script>
+</body>
+</html>
